@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family kitchen — weekly plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#F2F6F0;
+    --paper:#FFFFFF;
+    --ink:#1E2A22;
+    --ink-soft:#5B6960;
+    --line:#DEE4DA;
+    --pine:#2B4A45;
+    --pine-light:#E4ECE9;
+    --mustard:#A3792B;
+    --mustard-light:#F4EBD8;
+    --plum:#7A3B5C;
+    --plum-light:#F3E5EE;
+    --danger:#B3402F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Karla',sans-serif;
+    padding:32px 16px 80px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+  header{margin-bottom:28px;}
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:32px;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .subtitle{
+    color:var(--ink-soft);
+    font-size:14px;
+    margin:0;
+  }
+  .tabs{display:flex;gap:8px;margin:24px 0 16px;flex-wrap:wrap;}
+  .tab{
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:500;
+    padding:8px 18px;
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:20px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .tab.active{background:var(--pine);border-color:var(--pine);color:#fff;}
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .day-row{
+    padding:16px 18px;
+    border-bottom:1px solid var(--line);
+  }
+  .day-row:last-child{border-bottom:none;}
+  .day-top{display:flex;align-items:flex-start;gap:14px;}
+  .day-label{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:14px;
+    color:var(--pine);
+    width:42px;
+    flex-shrink:0;
+    padding-top:3px;
+  }
+  .meal-info{flex:1;min-width:0;}
+  .meal-name{font-size:15px;font-weight:600;margin:0;}
+  .meal-sub{font-size:13px;color:var(--ink-soft);margin:6px 0 0;line-height:1.6;}
+  .tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:500;
+    padding:2px 8px;
+    border-radius:8px;
+    margin-right:6px;
+  }
+  .tag-adult{background:var(--mustard-light);color:var(--mustard);}
+  .tag-kid{background:var(--plum-light);color:var(--plum);}
+  .tag-custom{background:var(--pine-light);color:var(--pine);}
+  .row-actions{display:flex;gap:6px;flex-shrink:0;}
+  .icon-btn{
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid var(--line);background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--ink-soft);
+  }
+  .icon-btn:hover{background:var(--pine-light);border-color:var(--pine);color:var(--pine);}
+  .icon-btn svg{width:16px;height:16px;}
+  .icon-btn.rated-up{background:var(--pine-light);border-color:var(--pine);color:var(--pine);}
+  .icon-btn.rated-down{background:#F6E3DF;border-color:var(--danger);color:var(--danger);}
+  .no-repeat-note{font-size:12px;color:var(--danger);margin:6px 0 0;font-style:italic;}
+  .week-day{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;}
+  .week-day.today{border-color:var(--pine);box-shadow:0 0 0 1px var(--pine);}
+  .week-day-head{
+    display:flex;align-items:center;gap:10px;padding:10px 18px;
+    background:var(--pine-light);color:var(--pine);
+    font-family:'Fraunces',serif;font-weight:500;font-size:16px;
+  }
+  .tag-today{background:var(--pine);color:#fff;margin:0;}
+  .week-meal{display:flex;gap:14px;padding:12px 18px;border-top:1px solid var(--line);}
+  .week-meal-label{
+    width:76px;flex-shrink:0;padding-top:3px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .week-meal .meal-info{flex:1;min-width:0;}
+  .recipe-panel{
+    margin-top:12px;
+    padding:12px 14px;
+    background:var(--pine-light);
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.7;
+    color:var(--ink);
+    white-space:pre-wrap;
+    display:none;
+  }
+  .recipe-panel.open{display:block;}
+  .recipe-panel.loading{color:var(--ink-soft);font-style:italic;}
+  .pick-panel{
+    margin-top:12px;
+    padding:12px 14px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    display:none;
+  }
+  .pick-panel.open{display:block;}
+  .pick-panel select{
+    width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+    font-family:'Karla',sans-serif;font-size:14px;background:var(--paper);color:var(--ink);
+  }
+  .section-title{
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    font-weight:500;
+    margin:32px 0 12px;
+  }
+  .shop-btn{
+    width:100%;
+    padding:12px;
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:500;
+    background:var(--pine);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:28px;
+  }
+  .shop-btn:hover{opacity:0.92;}
+  .shop-block{margin-top:20px;}
+  .shop-cat{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 8px;
+  }
+  .shop-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    border-bottom:1px dashed var(--line);
+  }
+  .shop-item input{width:15px;height:15px;flex-shrink:0;accent-color:var(--pine);}
+  .shop-item span{flex:1;}
+  .shop-item.checked span{text-decoration:line-through;color:var(--ink-soft);}
+  .status{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:24px;}
+  .error-text{color:var(--danger);font-size:12px;margin:4px 0 0;}
+  .form-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;}
+  .form-field{margin-bottom:14px;}
+  .form-field label{font-size:13px;color:var(--ink-soft);display:block;margin-bottom:5px;}
+  .form-field input[type=text],.form-field select{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;
+    font-family:'Karla',sans-serif;font-size:14px;background:#fff;color:var(--ink);
+  }
+  .two-col{display:flex;gap:12px;}
+  .two-col .form-field{flex:1;}
+  .add-btn{
+    padding:10px 18px;background:var(--pine);color:#fff;border:none;
+    border-radius:8px;font-family:'Fraunces',serif;font-weight:500;font-size:14px;cursor:pointer;
+  }
+  .add-btn:hover{opacity:0.92;}
+  .custom-list{margin-top:24px;}
+  .custom-group-title{
+    font-family:'Fraunces',serif;font-size:14px;font-weight:500;color:var(--pine);margin:18px 0 4px;
+  }
+  .custom-dish-row{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    padding:12px 0;border-bottom:1px solid var(--line);
+  }
+  .custom-dish-row:last-child{border-bottom:none;}
+  .empty-note{color:var(--ink-soft);font-size:13px;font-style:italic;padding:8px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Weekly Meal Plan</h1>
+  <p class="subtitle">Relax, Eat and Sleep</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div id="mainContent"></div>
+
+<button class="shop-btn" id="shopBtn">Update shopping list</button>
+<div id="shoppingList"></div>
+
+<p class="status" id="statusLine"></p>
+</div>
+
+<script>
+const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const fullDays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+
+// Uses Claude's account-synced storage when running inside Claude,
+// and falls back to this browser's localStorage when hosted elsewhere (e.g. GitHub Pages).
+const hasClaudeStorage=!!(window.storage && window.storage.get && window.storage.set);
+const store={
+  async get(k){
+    if(hasClaudeStorage) return window.storage.get(k);
+    const v=localStorage.getItem(k);
+    return v===null?null:{value:v};
+  },
+  async set(k,v){
+    if(hasClaudeStorage) return window.storage.set(k,v);
+    localStorage.setItem(k,v);
+  }
+};
+// Paste your deployed Cloudflare Worker URL here (see recipe-proxy/README.md).
+// Inside Claude the recipe button calls the API directly and ignores this.
+const PROXY_URL='https://meal-plan-recipe-proxy.shezpatel05.workers.dev';
+const savedMsg=hasClaudeStorage?'Saved · will show on your other devices':'Saved on this device';
+
+const dinnerPool=[
+{n:"Baked lemon chicken thighs",a:"Roasted broccoli and quinoa",k:"Buttered egg noodles",ing:[["Chicken thighs","Protein"],["Lemon","Produce"],["Broccoli","Produce"],["Quinoa","Grains and pantry"],["Egg noodles","Grains and pantry"],["Butter","Dairy"]]},
+{n:"Beef taco night",a:"Lettuce-wrap tacos with salsa",k:"Soft tacos with cheese and rice",ing:[["Ground beef","Protein"],["Taco seasoning","Grains and pantry"],["Lettuce","Produce"],["Salsa","Produce"],["Tortillas","Grains and pantry"],["Cheddar cheese","Dairy"],["Rice","Grains and pantry"]]},
+{n:"Baked salmon",a:"Asparagus and wild rice",k:"Salmon bites with mac and cheese",ing:[["Salmon fillets","Protein"],["Asparagus","Produce"],["Wild rice","Grains and pantry"],["Macaroni","Grains and pantry"],["Cheddar cheese","Dairy"],["Milk","Dairy"]]},
+{n:"Turkey chili",a:"Side salad",k:"Chili over rice with shredded cheese",ing:[["Ground turkey","Protein"],["Kidney beans","Grains and pantry"],["Diced tomatoes","Produce"],["Bell pepper","Produce"],["Onion","Produce"],["Mixed greens","Produce"],["Rice","Grains and pantry"],["Cheddar cheese","Dairy"]]},
+{n:"Shrimp stir-fry",a:"Veggie-loaded stir fry",k:"Shrimp with plain rice noodles",ing:[["Shrimp","Protein"],["Broccoli","Produce"],["Carrots","Produce"],["Bell pepper","Produce"],["Soy sauce","Grains and pantry"],["Rice noodles","Grains and pantry"],["Garlic","Produce"]]},
+{n:"Grilled chicken fajitas",a:"Fajita bowl, no tortilla",k:"Soft tacos with cheese",ing:[["Chicken breast","Protein"],["Bell peppers","Produce"],["Onion","Produce"],["Tortillas","Grains and pantry"],["Cheddar cheese","Dairy"],["Lime","Produce"]]},
+{n:"Beef and broccoli",a:"Over cauliflower rice",k:"Over white rice",ing:[["Flank steak","Protein"],["Broccoli","Produce"],["Soy sauce","Grains and pantry"],["Garlic","Produce"],["Cauliflower rice","Produce"],["White rice","Grains and pantry"]]},
+{n:"Turkey meatballs marinara",a:"Zucchini noodles",k:"Spaghetti",ing:[["Ground turkey","Protein"],["Marinara sauce","Grains and pantry"],["Parmesan cheese","Dairy"],["Zucchini","Produce"],["Spaghetti","Grains and pantry"],["Egg","Dairy"]]},
+{n:"Black bean veggie tacos",a:"Lettuce wrap",k:"Soft taco with cheese",ing:[["Black beans","Grains and pantry"],["Corn","Produce"],["Bell pepper","Produce"],["Lettuce","Produce"],["Tortillas","Grains and pantry"],["Cheddar cheese","Dairy"],["Avocado","Produce"]]},
+{n:"Herb-crusted baked cod",a:"Roasted vegetables",k:"Fish bites with garlic bread",ing:[["Cod fillets","Protein"],["Breadcrumbs","Grains and pantry"],["Mixed vegetables","Produce"],["Garlic bread","Grains and pantry"],["Butter","Dairy"]]},
+{n:"Chicken fried rice",a:"Brown rice version",k:"White rice version",ing:[["Chicken breast","Protein"],["Eggs","Dairy"],["Frozen peas and carrots","Produce"],["Soy sauce","Grains and pantry"],["Brown rice","Grains and pantry"],["White rice","Grains and pantry"]]},
+{n:"BBQ chicken thighs",a:"Grilled vegetables",k:"Chicken with corn and mac and cheese",ing:[["Chicken thighs","Protein"],["BBQ sauce","Grains and pantry"],["Zucchini","Produce"],["Bell pepper","Produce"],["Corn","Produce"],["Macaroni","Grains and pantry"],["Cheddar cheese","Dairy"]]}
+];
+const breakfastPool=[
+{n:"Veggie scrambled eggs with toast",a:"Whole wheat toast with avocado",k:"Buttered toast with a side of fruit",ing:[["Eggs","Dairy"],["Bell pepper","Produce"],["Spinach","Produce"],["Whole wheat bread","Grains and pantry"],["Avocado","Produce"],["Butter","Dairy"]]},
+{n:"Greek yogurt parfait with berries",a:"Extra chia seeds and walnuts",k:"Extra honey and graham cracker crumbles",ing:[["Greek yogurt","Dairy"],["Mixed berries","Produce"],["Granola","Grains and pantry"],["Honey","Grains and pantry"],["Chia seeds","Other"],["Walnuts","Other"],["Graham crackers","Grains and pantry"]]},
+{n:"Oatmeal with banana and cinnamon",a:"Topped with flaxseed and almond butter",k:"Topped with brown sugar and banana slices",ing:[["Rolled oats","Grains and pantry"],["Banana","Produce"],["Cinnamon","Grains and pantry"],["Milk","Dairy"],["Flaxseed","Other"],["Almond butter","Grains and pantry"],["Brown sugar","Grains and pantry"]]},
+{n:"Turkey sausage breakfast burritos",a:"Wrapped with avocado and salsa",k:"Wrapped with a little ketchup",ing:[["Turkey sausage","Protein"],["Eggs","Dairy"],["Tortillas","Grains and pantry"],["Cheddar cheese","Dairy"],["Avocado","Produce"],["Salsa","Produce"],["Ketchup","Other"]]},
+{n:"Whole wheat pancakes with fruit",a:"Topped with fresh berries and a light honey drizzle",k:"Topped with maple syrup and banana coins",ing:[["Pancake mix","Grains and pantry"],["Eggs","Dairy"],["Milk","Dairy"],["Mixed berries","Produce"],["Honey","Grains and pantry"],["Maple syrup","Grains and pantry"]]},
+{n:"Smoothie bowls with granola",a:"Blended with spinach and protein powder",k:"Topped with peanut butter and mini chocolate chips",ing:[["Frozen berries","Produce"],["Banana","Produce"],["Greek yogurt","Dairy"],["Granola","Grains and pantry"],["Spinach","Produce"],["Protein powder","Other"],["Peanut butter","Grains and pantry"],["Mini chocolate chips","Other"]]},
+{n:"Avocado toast with eggs",a:"Topped with everything bagel seasoning and a poached egg",k:"Cut into shapes with a soft scrambled egg",ing:[["Avocado","Produce"],["Whole wheat bread","Grains and pantry"],["Eggs","Dairy"],["Everything bagel seasoning","Other"]]}
+];
+const lunchPool=[
+{n:"Turkey and cheese roll-ups",a:"Served with a side salad and hummus",k:"Served with whole grain crackers and baby carrots",ing:[["Deli turkey","Protein"],["Cheddar cheese","Dairy"],["Mixed greens","Produce"],["Hummus","Other"],["Whole grain crackers","Grains and pantry"],["Baby carrots","Produce"]]},
+{n:"Chicken lunch",a:"Caesar wrap with romaine and parmesan",k:"Chicken strips with crackers",ing:[["Chicken breast","Protein"],["Romaine lettuce","Produce"],["Parmesan cheese","Dairy"],["Whole wheat wraps","Grains and pantry"],["Whole grain crackers","Grains and pantry"]]},
+{n:"Leftover night",ing:[]},
+{n:"Grilled cheese and tomato soup",a:"Sourdough grilled cheese with a green salad",k:"White bread grilled cheese, soup for dipping",ing:[["Bread","Grains and pantry"],["Cheddar cheese","Dairy"],["Tomato soup","Grains and pantry"],["Mixed greens","Produce"]]},
+{n:"PB and J with apple and carrots",a:"Open-faced on whole grain bread, extra apple",k:"Classic PB and J cut into triangles",ing:[["Peanut butter","Grains and pantry"],["Jelly","Grains and pantry"],["Bread","Grains and pantry"],["Apple","Produce"],["Baby carrots","Produce"]]},
+{n:"Chicken quesadillas",a:"Loaded with extra veggies, salsa on the side",k:"Simple cheese and chicken, no salsa",ing:[["Chicken breast","Protein"],["Tortillas","Grains and pantry"],["Cheddar cheese","Dairy"],["Salsa","Produce"],["Bell pepper","Produce"]]},
+{n:"Pasta salad with chickpeas",a:"Extra chickpeas with a light vinaigrette",k:"Plain pasta and chickpeas, dressing on the side",ing:[["Pasta","Grains and pantry"],["Chickpeas","Grains and pantry"],["Cherry tomatoes","Produce"],["Cucumber","Produce"],["Italian dressing","Other"]]}
+];
+const basePools={dinner:dinnerPool,breakfast:breakfastPool,lunch:lunchPool};
+const catOrder=["Protein","Produce","Grains and pantry","Dairy","Other"];
+const mealTabs=["dinner","breakfast","lunch"];
+
+let customDishes={dinner:[],breakfast:[],lunch:[]};
+let state={
+  dinner:days.map((_,i)=>dinnerPool[i%dinnerPool.length].n),
+  breakfast:days.map((_,i)=>breakfastPool[i%breakfastPool.length].n),
+  lunch:days.map((_,i)=>lunchPool[i%lunchPool.length].n),
+  checked:{},
+  ratings:{}
+};
+let currentTab="dinner";
+const recipeCache={};
+
+const iconRefresh='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+const iconBook='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+const iconTrash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
+const iconBookmark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+const iconThumbsUp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+const iconThumbsDown='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+
+function getPool(type){return basePools[type].concat(customDishes[type]);}
+function getMeal(type,i){
+  const pool=getPool(type);
+  return pool.find(m=>m.n===state[type][i])||pool[0];
+}
+
+async function loadState(){
+  try{
+    const result=await store.get('mealplan-state');
+    if(result && result.value){
+      const saved=JSON.parse(result.value);
+      state={...state,...saved};
+    }
+  }catch(e){
+    // no saved state yet, use defaults
+  }
+  try{
+    const custom=await store.get('mealplan-custom-dishes');
+    if(custom && custom.value){
+      customDishes={...customDishes,...JSON.parse(custom.value)};
+    }
+  }catch(e){
+    // no custom dishes yet
+  }
+  mealTabs.forEach(type=>{
+    state[type]=state[type].map(entry=>{
+      if(typeof entry==='number'){
+        return basePools[type][entry] ? basePools[type][entry].n : basePools[type][0].n;
+      }
+      return entry;
+    });
+  });
+  renderTabs();
+  render();
+}
+
+async function saveState(){
+  try{
+    await store.set('mealplan-state',JSON.stringify(state));
+    document.getElementById('statusLine').textContent=savedMsg;
+  }catch(e){
+    document.getElementById('statusLine').innerHTML='<span class="error-text">Could not save. Changes may not sync.</span>';
+  }
+}
+
+async function saveCustomDishes(){
+  try{
+    await store.set('mealplan-custom-dishes',JSON.stringify(customDishes));
+    document.getElementById('statusLine').textContent=savedMsg;
+  }catch(e){
+    document.getElementById('statusLine').innerHTML='<span class="error-text">Could not save. Changes may not sync.</span>';
+  }
+}
+
+function renderTabs(){
+  const tabs=document.getElementById('tabs');
+  tabs.innerHTML='';
+  [['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['custom','My dishes'],['week','Full week']].forEach(([key,label])=>{
+    const btn=document.createElement('button');
+    btn.className='tab'+(key===currentTab?' active':'');
+    btn.textContent=label;
+    btn.onclick=()=>{currentTab=key;renderTabs();render();};
+    tabs.appendChild(btn);
+  });
+}
+
+function render(){
+  const shopBtn=document.getElementById('shopBtn');
+  if(currentTab==='custom'){
+    shopBtn.style.display='none';
+    document.getElementById('shoppingList').innerHTML='';
+    renderCustomTab();
+    return;
+  }
+  shopBtn.style.display='block';
+  if(currentTab==='week'){
+    renderWeekTab();
+    return;
+  }
+  const list=document.getElementById('mainContent');
+  const card=document.createElement('div');
+  card.className='card';
+  days.forEach((d,i)=>{
+    const meal=getMeal(currentTab,i);
+    const row=document.createElement('div');
+    row.className='day-row';
+    let sub='';
+    if(meal.a){
+      sub='<p class="meal-sub"><span class="tag tag-adult">Adults</span>'+meal.a+'</p><p class="meal-sub"><span class="tag tag-kid">Kids</span>'+meal.k+'</p>';
+    }
+    const customBadge=meal.custom?'<span class="tag tag-custom">Your dish</span>':'';
+    const rating=state.ratings[meal.n];
+    const noRepeatNote=rating==='down'?'<p class="no-repeat-note">Marked down, won\'t be suggested again</p>':'';
+    row.innerHTML='<div class="day-top"><div class="day-label">'+d+'</div><div class="meal-info"><p class="meal-name">'+customBadge+meal.n+'</p>'+sub+noRepeatNote+'</div><div class="row-actions"><button class="icon-btn'+(rating==='up'?' rated-up':'')+'" aria-label="Rate up" title="Good, keep suggesting">'+iconThumbsUp+'</button><button class="icon-btn'+(rating==='down'?' rated-down':'')+'" aria-label="Rate down" title="Not a fan, stop suggesting">'+iconThumbsDown+'</button><button class="icon-btn" aria-label="Get recipe" title="Recipe">'+iconBook+'</button><button class="icon-btn" aria-label="Pick from your dishes" title="Pick from your dishes">'+iconBookmark+'</button><button class="icon-btn" aria-label="Swap meal" title="Swap">'+iconRefresh+'</button></div></div><div class="recipe-panel"></div><div class="pick-panel"></div>';
+    const [upBtn,downBtn,recipeBtn,pickBtn,swapBtn]=row.querySelectorAll('.icon-btn');
+    const panel=row.querySelector('.recipe-panel');
+    const pickPanel=row.querySelector('.pick-panel');
+    upBtn.onclick=()=>{rateDish(meal.n,'up');};
+    downBtn.onclick=()=>{rateDish(meal.n,'down');};
+    swapBtn.onclick=()=>{
+      const p=getPool(currentTab).filter(d=>state.ratings[d.n]!=='down');
+      const pool=p.length?p:getPool(currentTab);
+      let next;
+      do{next=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1 && next.n===state[currentTab][i]);
+      state[currentTab][i]=next.n;
+      saveState();
+      render();
+    };
+    recipeBtn.onclick=()=>toggleRecipe(panel,meal);
+    pickBtn.onclick=()=>togglePick(pickPanel,currentTab,i);
+    card.appendChild(row);
+  });
+  list.innerHTML='';
+  list.appendChild(card);
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderWeekTab(){
+  const wrap=document.getElementById('mainContent');
+  wrap.innerHTML='';
+  const todayIdx=(new Date().getDay()+6)%7;
+  const order=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner']];
+  days.forEach((d,i)=>{
+    const dayCard=document.createElement('div');
+    dayCard.className='week-day'+(i===todayIdx?' today':'');
+    const head=document.createElement('div');
+    head.className='week-day-head';
+    head.innerHTML='<span>'+fullDays[i]+'</span>'+(i===todayIdx?'<span class="tag tag-today">Today</span>':'');
+    dayCard.appendChild(head);
+    order.forEach(([type,label])=>{
+      const meal=getMeal(type,i);
+      let sub='';
+      if(meal.a){
+        sub='<p class="meal-sub"><span class="tag tag-adult">Adults</span>'+escapeHtml(meal.a)+'</p>'+
+            '<p class="meal-sub"><span class="tag tag-kid">Kids</span>'+escapeHtml(meal.k||meal.n)+'</p>';
+      }
+      const row=document.createElement('div');
+      row.className='week-meal';
+      row.innerHTML='<div class="week-meal-label">'+label+'</div><div class="meal-info"><p class="meal-name">'+escapeHtml(meal.n)+'</p>'+sub+'</div>';
+      dayCard.appendChild(row);
+    });
+    wrap.appendChild(dayCard);
+  });
+}
+
+function rateDish(name,value){
+  state.ratings[name]=state.ratings[name]===value?undefined:value;
+  if(state.ratings[name]===undefined)delete state.ratings[name];
+  saveState();
+  render();
+}
+
+function togglePick(panel,type,i){
+  if(panel.classList.contains('open')){
+    panel.classList.remove('open');
+    return;
+  }
+  panel.classList.add('open');
+  const dishes=customDishes[type].filter(d=>state.ratings[d.n]!=='down');
+  if(dishes.length===0){
+    panel.innerHTML='<p class="empty-note">No available dishes here. Add some in the My dishes tab, or a marked-down one needs a re-rate first.</p>';
+    return;
+  }
+  panel.innerHTML='';
+  const select=document.createElement('select');
+  const placeholder=document.createElement('option');
+  placeholder.textContent='Choose one of your dishes';
+  placeholder.value='';
+  placeholder.disabled=true;
+  placeholder.selected=true;
+  select.appendChild(placeholder);
+  dishes.forEach(dish=>{
+    const opt=document.createElement('option');
+    opt.value=dish.n;
+    opt.textContent=dish.n;
+    select.appendChild(opt);
+  });
+  select.onchange=()=>{
+    state[type][i]=select.value;
+    saveState();
+    render();
+  };
+  panel.appendChild(select);
+}
+
+async function toggleRecipe(panel,meal){
+  if(panel.classList.contains('open')){
+    panel.classList.remove('open');
+    return;
+  }
+  panel.classList.add('open');
+  if(recipeCache[meal.n]){
+    panel.textContent=recipeCache[meal.n];
+    panel.classList.remove('loading');
+    return;
+  }
+  panel.classList.add('loading');
+  panel.textContent='Writing the recipe…';
+  try{
+    const prompt='Write a concise home-cook recipe for "'+meal.n+'" for a family of four: two health-conscious adults and two young kids (ages 5 and 7). Adults eat: '+(meal.a||meal.n)+'. Kids eat: '+(meal.k||meal.n)+'. No pork anywhere. Give ingredients with quantities for four servings, then numbered steps. Under 200 words, plain text, no markdown symbols.';
+    let text='';
+    if(hasClaudeStorage){
+      const response=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+      });
+      const data=await response.json();
+      text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    }else{
+      if(!PROXY_URL)throw new Error('NO_PROXY');
+      const response=await fetch(PROXY_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({dish:meal.n,adults:meal.a||'',kids:meal.k||''})
+      });
+      if(!response.ok)throw new Error('PROXY_FAILED');
+      const data=await response.json();
+      text=(data.recipe||'').trim();
+    }
+    recipeCache[meal.n]=text||'Could not generate a recipe right now.';
+    panel.textContent=recipeCache[meal.n];
+  }catch(e){
+    panel.textContent=e.message==='NO_PROXY'
+      ?'Recipes are not set up on this site yet. Add the proxy URL to PROXY_URL in the page source.'
+      :'Could not reach the recipe generator. Try again in a moment.';
+  }
+  panel.classList.remove('loading');
+}
+
+function renderCustomTab(){
+  const wrap=document.getElementById('mainContent');
+  wrap.innerHTML='';
+
+  const formCard=document.createElement('div');
+  formCard.className='form-card';
+  formCard.innerHTML=
+    '<div class="form-field"><label for="dishName">Dish name</label><input type="text" id="dishName" placeholder="Family turkey meatloaf"></div>'+
+    '<div class="two-col">'+
+      '<div class="form-field"><label for="dishType">Meal</label><select id="dishType"><option value="dinner">Dinner</option><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option></select></div>'+
+    '</div>'+
+    '<div class="two-col">'+
+      '<div class="form-field"><label for="dishAdult">Adults get (optional)</label><input type="text" id="dishAdult" placeholder="Side salad"></div>'+
+      '<div class="form-field"><label for="dishKid">Kids get (optional)</label><input type="text" id="dishKid" placeholder="Buttered noodles"></div>'+
+    '</div>'+
+    '<div class="form-field"><label for="dishIng">Ingredients (comma separated, optional)</label><input type="text" id="dishIng" placeholder="Ground turkey, breadcrumbs, ketchup"></div>'+
+    '<p class="error-text" id="dishError" style="display:none;"></p>'+
+    '<button class="add-btn" id="addDishBtn">Add dish</button>';
+  wrap.appendChild(formCard);
+
+  const typeSelect=formCard.querySelector('#dishType');
+
+  formCard.querySelector('#addDishBtn').onclick=()=>{
+    const nameEl=formCard.querySelector('#dishName');
+    const errEl=formCard.querySelector('#dishError');
+    const name=nameEl.value.trim();
+    if(!name){
+      errEl.textContent='Give the dish a name first.';
+      errEl.style.display='block';
+      return;
+    }
+    errEl.style.display='none';
+    const type=typeSelect.value;
+    const adult=formCard.querySelector('#dishAdult').value.trim();
+    const kid=formCard.querySelector('#dishKid').value.trim();
+    const ingRaw=formCard.querySelector('#dishIng').value.trim();
+    const ing=ingRaw?ingRaw.split(',').map(s=>s.trim()).filter(Boolean).map(s=>[s,'Other']):[];
+    const dish={n:name,ing:ing,custom:true};
+    dish.a=adult||undefined;
+    dish.k=kid||undefined;
+    customDishes[type].push(dish);
+    saveCustomDishes();
+    nameEl.value='';formCard.querySelector('#dishAdult').value='';formCard.querySelector('#dishKid').value='';formCard.querySelector('#dishIng').value='';
+    renderCustomTab();
+  };
+
+  const listWrap=document.createElement('div');
+  listWrap.className='custom-list';
+  const anyDishes=mealTabs.some(t=>customDishes[t].length>0);
+  if(!anyDishes){
+    listWrap.innerHTML='<p class="empty-note">No dishes added yet. Anything you add here joins the shuffle for that meal.</p>';
+  }else{
+    mealTabs.forEach(type=>{
+      if(customDishes[type].length===0)return;
+      const label=type.charAt(0).toUpperCase()+type.slice(1);
+      const title=document.createElement('p');
+      title.className='custom-group-title';
+      title.textContent=label;
+      listWrap.appendChild(title);
+      customDishes[type].forEach((dish,idx)=>{
+        const row=document.createElement('div');
+        row.className='custom-dish-row';
+        let sub='';
+        if(dish.a||dish.k){
+          sub='<p class="meal-sub">'+(dish.a?'<span class="tag tag-adult">Adults</span>'+dish.a+' ':'')+(dish.k?'<span class="tag tag-kid">Kids</span>'+dish.k:'')+'</p>';
+        }
+        row.innerHTML='<div><p class="meal-name">'+dish.n+'</p>'+sub+'</div>';
+        const delBtn=document.createElement('button');
+        delBtn.className='icon-btn';
+        delBtn.setAttribute('aria-label','Remove '+dish.n);
+        delBtn.innerHTML=iconTrash;
+        delBtn.onclick=()=>{
+          customDishes[type].splice(idx,1);
+          saveCustomDishes();
+          renderCustomTab();
+        };
+        row.appendChild(delBtn);
+        listWrap.appendChild(row);
+      });
+    });
+  }
+  wrap.appendChild(listWrap);
+}
+
+function buildShoppingList(){
+  const grouped={};
+  catOrder.forEach(c=>grouped[c]=new Set());
+  mealTabs.forEach(type=>{
+    state[type].forEach((name,i)=>{
+      const meal=getMeal(type,i);
+      meal.ing.forEach(([iname,cat])=>grouped[catOrder.includes(cat)?cat:'Other'].add(iname));
+    });
+  });
+  const box=document.getElementById('shoppingList');
+  box.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='shop-block';
+  const title=document.createElement('p');
+  title.className='section-title';
+  title.textContent="This week's shopping list";
+  wrap.appendChild(title);
+  catOrder.forEach(cat=>{
+    if(grouped[cat].size===0)return;
+    const catTitle=document.createElement('p');
+    catTitle.className='shop-cat';
+    catTitle.textContent=cat;
+    wrap.appendChild(catTitle);
+    [...grouped[cat]].forEach(item=>{
+      const line=document.createElement('label');
+      const isChecked=!!state.checked[item];
+      line.className='shop-item'+(isChecked?' checked':'');
+      line.innerHTML='<input type="checkbox" '+(isChecked?'checked':'')+'><span>'+item+'</span>';
+      const cb=line.querySelector('input');
+      cb.onchange=()=>{
+        state.checked[item]=cb.checked;
+        line.classList.toggle('checked',cb.checked);
+        saveState();
+      };
+      wrap.appendChild(line);
+    });
+  });
+  box.innerHTML='';
+  box.appendChild(wrap);
+}
+
+document.getElementById('shopBtn').onclick=buildShoppingList;
+loadState();
+</script>
+</body>
+</html>
