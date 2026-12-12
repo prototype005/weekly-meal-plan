@@ -525,7 +525,16 @@ async function toggleRecipe(panel,meal){
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({dish:meal.n,adults:meal.a||'',kids:meal.k||''})
       });
-      if(!response.ok)throw new Error('PROXY_FAILED');
+      if(!response.ok){
+        let info='';
+        try{
+          const eb=await response.json();
+          info=(eb.detail||eb.error||'')+(eb.status?' (model status '+eb.status+')':'');
+        }catch(x){}
+        const err=new Error('PROXY_FAILED');
+        err.info=info||('HTTP '+response.status);
+        throw err;
+      }
       const data=await response.json();
       text=(data.recipe||'').trim();
     }
@@ -534,7 +543,9 @@ async function toggleRecipe(panel,meal){
   }catch(e){
     panel.textContent=e.message==='NO_PROXY'
       ?'Recipes are not set up on this site yet. Add the proxy URL to PROXY_URL in the page source.'
-      :'Could not reach the recipe generator. Try again in a moment.';
+      :(e.message==='PROXY_FAILED'
+        ?'Recipe service error: '+e.info
+        :'Could not reach the recipe generator. Try again in a moment.');
   }
   panel.classList.remove('loading');
 }
